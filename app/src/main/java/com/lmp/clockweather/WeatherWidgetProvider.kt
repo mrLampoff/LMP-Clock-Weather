@@ -303,20 +303,12 @@ class WidgetWeatherWorker(
                 val current = json.getJSONObject("current")
                 val daily = json.getJSONObject("daily")
 
-                val useCelsius = TemperatureUnits.isCelsius(applicationContext)
-                val temp = TemperatureUnits.format(
-                    current.getDouble("temperature_2m").toInt(), useCelsius
-                )
+                val temp = current.getDouble("temperature_2m").toInt()
 
                 val code = current.getInt("weather_code")
 
-                val high = TemperatureUnits.format(
-                    daily.getJSONArray("temperature_2m_max").getDouble(0).toInt(), useCelsius
-                )
-
-                val low = TemperatureUnits.format(
-                    daily.getJSONArray("temperature_2m_min").getDouble(0).toInt(), useCelsius
-                )
+                val high = daily.getJSONArray("temperature_2m_max").getDouble(0).toInt()
+                val low = daily.getJSONArray("temperature_2m_min").getDouble(0).toInt()
 
                 val icon = when (code) {
                     0 -> "☀️"
@@ -357,9 +349,9 @@ class WidgetWeatherWorker(
                     updateWidgetFromWorker(
                         id,
                         description,
-                        "$temp${if (useCelsius) "°C" else "°F"}",
+                        "$temp°C",
                         icon,
-                        "Макс. $high°${if (useCelsius) "C" else "F"}  ·  Мін. $low°${if (useCelsius) "C" else "F"}",
+                        "Макс. $high°C  ·  Мін. $low°C",
                         savedLocation.city
                     )
                 }

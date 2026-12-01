@@ -41,7 +41,6 @@ class WeatherLocationService : Service() {
 
     companion object {
         const val ACTION_STOP = "com.lmp.clockweather.STOP_WEATHER_SERVICE"
-        const val ACTION_REFRESH_UNITS = "com.lmp.clockweather.REFRESH_TEMPERATURE_UNITS"
         private const val CHANNEL_ID = "lmp_weather_channel"
         private const val NOTIFICATION_ID = 1001
         private const val UPDATE_INTERVAL = 30 * 60 * 1000L
@@ -54,7 +53,7 @@ class WeatherLocationService : Service() {
     private var lastWeatherRequestAt = 0L
     private var lastWeatherLocation: Location? = null
     private var currentCity = "Визначаємо місто…"
-    // Values are kept in Celsius; presentation is converted at render time.
+    // Weather values and notification presentation use Celsius.
     private var currentTemperatureC = Int.MIN_VALUE
     private var currentHighC = Int.MIN_VALUE
     private var currentLowC = Int.MIN_VALUE
@@ -85,11 +84,6 @@ class WeatherLocationService : Service() {
             stopTracking()
             return START_NOT_STICKY
         }
-        if (intent?.action == ACTION_REFRESH_UNITS) {
-            updateNotification()
-            return START_STICKY
-        }
-
         startForeground(NOTIFICATION_ID, buildNotification())
         startTracking()
         return START_STICKY
@@ -317,10 +311,9 @@ class WeatherLocationService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val useCelsius = TemperatureUnits.isCelsius(this)
         fun displayTemp(value: Int): String =
-            if (value == Int.MIN_VALUE) "--°" else "${TemperatureUnits.format(value, useCelsius)}°"
-        val unitSuffix = if (useCelsius) "C" else "F"
+            if (value == Int.MIN_VALUE) "--°" else "${value}°"
+        val unitSuffix = "C"
         val currentTemperature = displayTemp(currentTemperatureC)
         val currentHigh = displayTemp(currentHighC)
         val currentLow = displayTemp(currentLowC)
@@ -367,7 +360,7 @@ class WeatherLocationService : Service() {
                     setTextViewText(iconIds[index], weatherEmoji(hour.weatherCode))
                     setTextViewText(
                         tempIds[index],
-                        "${TemperatureUnits.format(hour.temperature, useCelsius)}°$unitSuffix"
+                        "${hour.temperature}°$unitSuffix"
                     )
                 } else {
                     setTextViewText(timeIds[index], "—")
@@ -410,7 +403,7 @@ class WeatherLocationService : Service() {
         val bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val label = if (currentTemperatureC == Int.MIN_VALUE) "--°" else
-            "${TemperatureUnits.format(this, currentTemperatureC)}°"
+            "${currentTemperatureC}°"
 
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE

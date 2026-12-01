@@ -12,8 +12,8 @@ android {
         applicationId = "com.lmp.clockweather"
         minSdk = 23
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.14"
+        versionCode = 4
+        versionName = "1.15"
     }
 
     buildFeatures { compose = true }
