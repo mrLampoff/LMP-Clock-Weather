@@ -50,3 +50,10 @@
 - Main screen, home-screen widget, foreground notification and hourly notification forecast now display Celsius only.
 - Removed the unused temperature-unit preference handling and notification refresh action. Fahrenheit can be added again in a future version if needed.
 - Version bumped to 1.15 (versionCode 4).
+
+## Version 1.16 — Crystal Glass refinement
+- Reworked the widget background as an ultra-thin glossy glass edge: nearly invisible transparent center, hairline perimeter, short edge reflections, and tiny localized corner highlights.
+- Removed the broad upper reflection and inner rim that made the panel look like a flat border.
+- Increased the Settings back-arrow size and minimum touch area.
+- Kept the foreground-service notification private on the lock screen and supplied a neutral public version for redacted display.
+- Version code: 6; version name: 1.16.

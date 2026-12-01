@@ -1585,14 +1585,14 @@ fun SettingsScreen(
     ) {
         TextButton(
             onClick = onBack,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("←", color = cream, fontSize = 27.sp, lineHeight = 30.sp)
+                Text("←", color = cream, fontSize = 32.sp, lineHeight = 34.sp)
                 Spacer(Modifier.width(10.dp))
                 Text("Назад", color = cream, fontSize = 18.sp)
             }
