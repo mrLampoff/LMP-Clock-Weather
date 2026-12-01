@@ -227,16 +227,10 @@ fun LmpWeatherApp() {
         mutableStateOf(false)
     }
 
-    val settingsPreferences = remember(context) {
-        context.getSharedPreferences("lmp_settings", Context.MODE_PRIVATE)
-    }
-
-    var useCelsius by remember {
-        mutableStateOf(settingsPreferences.getBoolean("use_celsius", true))
-    }
+    val useCelsius = true
 
     var locationName by remember {
-        mutableStateOf("Київ")
+        mutableStateOf("Моє місцезнаходження")
     }
 
     // A saved city is only a temporary view. Automatic location remains the source
@@ -249,9 +243,9 @@ fun LmpWeatherApp() {
 
     // Ignore stale responses when the user changes city or refreshes quickly.
     fun load(
-        lat: Double = 50.4501,
-        lon: Double = 30.5234,
-        city: String = "Київ"
+        lat: Double,
+        lon: Double,
+        city: String
     ) {
         val requestId = latestLoadRequest + 1L
         latestLoadRequest = requestId
@@ -280,6 +274,12 @@ fun LmpWeatherApp() {
                 }
             }
         }
+    }
+
+    fun showLocationUnavailable() {
+        loading = false
+        error = "Не вдалося визначити місцезнаходження. Увімкни геолокацію та натисни оновити."
+        locationName = "Місцезнаходження недоступне"
     }
 
     // Запуск фонового сервісу та завантаження погоди
@@ -329,7 +329,12 @@ fun LmpWeatherApp() {
                     )
                 }
             } else {
-                load()
+                val saved = LocationStore.get(context)
+                if (saved != null) {
+                    load(saved.latitude, saved.longitude, saved.city)
+                } else {
+                    showLocationUnavailable()
+                }
             }
         }
     }
@@ -343,7 +348,7 @@ fun LmpWeatherApp() {
                 if (saved != null) {
                     load(saved.latitude, saved.longitude, saved.city)
                 } else {
-                    startServiceAndLoad()
+                    showLocationUnavailable()
                 }
             } else {
                 scope.launch {
@@ -376,7 +381,7 @@ fun LmpWeatherApp() {
             if (backgroundGranted) {
                 startServiceAndLoad()
             } else {
-                load()
+                showLocationUnavailable()
             }
         }
 
@@ -388,7 +393,7 @@ fun LmpWeatherApp() {
             if (granted) {
                 startServiceAndLoad()
             } else {
-                load()
+                showLocationUnavailable()
             }
         }
 
@@ -433,7 +438,7 @@ fun LmpWeatherApp() {
                 }
 
             } else {
-                load()
+                showLocationUnavailable()
             }
         }
 
@@ -531,11 +536,6 @@ fun LmpWeatherApp() {
     if (showSettings) {
 
         SettingsScreen(
-            useCelsius = useCelsius,
-            onCelsiusChange = {
-                useCelsius = it
-                settingsPreferences.edit().putBoolean("use_celsius", it).apply()
-            },
             onBack = {
                 showSettings = false
             },
@@ -1372,8 +1372,8 @@ fun AtmosphereCard(
     useCelsius: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val dewPointValue = if (useCelsius) dewPoint else dewPoint * 9.0 / 5.0 + 32.0
-    val dewPointLabel = if (useCelsius) "°C" else "°F"
+    val dewPointValue = dewPoint
+    val dewPointLabel = "°C"
     val moistureStatus = when {
         dewPoint < 10.0 -> "Повітря відносно сухе"
         dewPoint < 16.0 -> "Помірна вологість"
@@ -1567,8 +1567,6 @@ private fun WindDirectionCard(direction: Int, modifier: Modifier = Modifier) {
 
 @Composable
 fun SettingsScreen(
-    useCelsius: Boolean,
-    onCelsiusChange: (Boolean) -> Unit,
     onBack: () -> Unit,
     onCities: () -> Unit
 ) {
@@ -1589,12 +1587,6 @@ fun SettingsScreen(
         Spacer(Modifier.height(24.dp))
         Text("Налаштування", color = cream, fontSize = 30.sp, fontWeight = FontWeight.Light)
         Spacer(Modifier.height(30.dp))
-        Text("Одиниці вимірювання", color = mutedWhite, fontSize = 14.sp)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Цельсій (°C)", color = cream, modifier = Modifier.weight(1f))
-            Switch(checked = useCelsius, onCheckedChange = onCelsiusChange)
-        }
-        Spacer(Modifier.height(24.dp))
         Text("МІСЦЯ", color = mutedWhite, fontSize = 13.sp, letterSpacing = 1.5.sp)
         Spacer(Modifier.height(8.dp))
         OutlinedButton(
@@ -1608,7 +1600,7 @@ fun SettingsScreen(
             Text("Мої міста")
         }
         Spacer(Modifier.height(20.dp))
-        Text("Версія 1.13", color = mutedWhite)
+        Text("Версія 1.15", color = mutedWhite)
         Text("Погодні дані надає Open-Meteo", color = mutedWhite, fontSize = 12.sp)
     }
 }
@@ -1616,12 +1608,18 @@ fun SettingsScreen(
 private fun getLastKnownLocation(context: Context): Location? {
     if (context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
         context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) return null
-    return try {
-        val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        val gps = manager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
-        val network = manager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
-        listOfNotNull(gps, network).maxByOrNull { it.time }
-    } catch (_: Exception) { null }
+
+    val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+    val now = System.currentTimeMillis()
+    return manager.getProviders(true).mapNotNull { provider ->
+        try {
+            manager.getLastKnownLocation(provider)?.takeIf {
+                now - it.time in 0..(6 * 60 * 60 * 1000L)
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }.maxByOrNull { it.time }
 }
 
 private fun getFreshLocation(
@@ -1946,7 +1944,7 @@ private fun fetchAirQuality(lat: Double, lon: Double): AirQuality? {
     }
 }
 
-private fun formatTemp(celsius: Int, useCelsius: Boolean): Int = if (useCelsius) celsius else (celsius * 9.0 / 5.0 + 32).toInt()
+private fun formatTemp(celsius: Int, useCelsius: Boolean): Int = celsius
 
 private fun weatherIconRes(code: Int): Int = when (code) {
     0 -> R.drawable.weather_sunny
@@ -1971,26 +1969,6 @@ private fun getCityName(
     latitude: Double,
     longitude: Double
 ): String {
-
-    // Координати центру Десни
-    val desnaLatitude = 50.9311535
-    val desnaLongitude = 30.75695
-
-    // Перевірка відстані до Десни
-    val results = FloatArray(1)
-
-    Location.distanceBetween(
-        latitude,
-        longitude,
-        desnaLatitude,
-        desnaLongitude,
-        results
-    )
-
-    // Якщо відстань не більше 10 км — показуємо Десна
-    if (results[0] <= 10000f) {
-        return "Десна"
-    }
 
     // В інших місцях визначаємо назву автоматично
     return try {

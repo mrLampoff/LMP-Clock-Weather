@@ -183,12 +183,10 @@ class WeatherWidgetProvider : AppWidgetProvider() {
                 R.layout.weather_widget
             )
 
-            LocationStore.get(context)?.let { saved ->
-                views.setTextViewText(
-                    R.id.widget_city,
-                    saved.city
-                )
-            }
+            views.setTextViewText(
+                R.id.widget_city,
+                LocationStore.get(context)?.city ?: "Місцезнаходження недоступне"
+            )
 
             views.setTextViewText(
                 R.id.widget_weather,
@@ -305,21 +303,12 @@ class WidgetWeatherWorker(
                 val current = json.getJSONObject("current")
                 val daily = json.getJSONObject("daily")
 
-                val temp = current
-                    .getDouble("temperature_2m")
-                    .toInt()
+                val temp = current.getDouble("temperature_2m").toInt()
 
                 val code = current.getInt("weather_code")
 
-                val high = daily
-                    .getJSONArray("temperature_2m_max")
-                    .getDouble(0)
-                    .toInt()
-
-                val low = daily
-                    .getJSONArray("temperature_2m_min")
-                    .getDouble(0)
-                    .toInt()
+                val high = daily.getJSONArray("temperature_2m_max").getDouble(0).toInt()
+                val low = daily.getJSONArray("temperature_2m_min").getDouble(0).toInt()
 
                 val icon = when (code) {
                     0 -> "☀️"
@@ -360,9 +349,9 @@ class WidgetWeatherWorker(
                     updateWidgetFromWorker(
                         id,
                         description,
-                        "$temp°",
+                        "$temp°C",
                         icon,
-                        "Макс. $high°  ·  Мін. $low°",
+                        "Макс. $high°C  ·  Мін. $low°C",
                         savedLocation.city
                     )
                 }

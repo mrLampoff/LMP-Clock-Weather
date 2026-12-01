@@ -11,7 +11,7 @@
 - Погодинний прогноз, прогноз на 7 днів, якість повітря та сонячний/UV-блок.
 - Фонове оновлення погоди через Location Foreground Service та WorkManager.
 - Віджет із погодою за автоматично визначеним місцезнаходженням.
-- Налаштування одиниць температури (°C/°F) зі збереженням вибору.
+- Температура відображається в градусах Цельсія (°C).
 
 ## Відкриття
 Відкрий цю папку як наявний Gradle-проєкт в AndroidIDE або Android Studio. Потрібен JDK 17 та Android SDK Platform 35. Дочекайся Gradle Sync, потім Build/Run.
@@ -27,3 +27,26 @@
 - Погодні значки замінені на Flat Design графіку.
 - Додана окрема іконка застосунку без тексту.
 - Додано нижній системний відступ на головному екрані, щоб підписи не перекривалися навігаційною панеллю Android.
+
+## Version 1.14 audit fixes
+
+- Removed the hard-coded 10 km Desna geolocation override. City names now come from reverse geocoding in both the foreground app and background location service.
+- Corrected the Android manifest label XML escaping in the source file and changed CI to validate the manifest rather than patching it during builds.
+- Version bumped to 1.14 (versionCode 3).
+
+
+## Додаткові перевірки аудиту 1.14
+
+- Прибрано автоматичну підстановку координат Києва, якщо Android не повернув актуальне місцезнаходження.
+- Якщо геолокація недоступна, застосунок показує зрозуміле повідомлення замість погоди для стороннього міста.
+- Збережені координати використовуються лише протягом 6 годин; старі координати не підміняють поточне місце.
+- Останні координати від системних провайдерів також відсіюються за віком, а провайдери перевіряються незалежно.
+- Плейсхолдер віджета більше не містить назву «Десна»; за відсутності актуальної локації показується відповідний статус.
+- CI збирає гілки `main` та `audit-1.14`.
+
+## Version 1.15
+
+- Removed Fahrenheit support and the temperature-unit switch from Settings.
+- Main screen, home-screen widget, foreground notification and hourly notification forecast now display Celsius only.
+- Removed the unused temperature-unit preference handling and notification refresh action. Fahrenheit can be added again in a future version if needed.
+- Version bumped to 1.15 (versionCode 4).
