@@ -371,6 +371,17 @@ class WeatherLocationService : Service() {
             }
         }
 
+        val publicVersion = Notification.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification_thermometer)
+            .setContentTitle("LMP Weather")
+            .setContentText("Фонове оновлення погоди активне")
+            .setContentIntent(openPendingIntent)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(Notification.CATEGORY_SERVICE)
+            .addAction(0, "Зупинити", stopPendingIntent)
+            .build()
+
         return builder
             .setSmallIcon(createTemperatureIcon())
             .setContentTitle("LMP Weather · $currentCity")
@@ -380,6 +391,8 @@ class WeatherLocationService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_SERVICE)
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setPublicVersion(publicVersion)
             .addAction(0, "Зупинити", stopPendingIntent)
             .build()
     }

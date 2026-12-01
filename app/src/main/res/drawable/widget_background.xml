@@ -1,58 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <!-- Майже прозора скляна основа -->
+    <!-- Clear glossy glass base: keep the wallpaper visible underneath -->
     <item>
         <shape android:shape="rectangle">
-            <corners android:radius="30dp"/>
-            <solid android:color="#18B9D0E0"/>
+            <corners android:radius="30dp" />
+            <solid android:color="#18FFFFFF" />
+            <stroke android:width="1dp" android:color="#78FFFFFF" />
         </shape>
     </item>
 
-    <!-- Вузький верхній відблиск -->
-    <item
-        android:left="2dp"
-        android:top="1dp"
-        android:right="2dp"
-        android:bottom="3dp">
+    <!-- Broad polished reflection across the upper part of the glass -->
+    <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
         <shape android:shape="rectangle">
-            <corners android:radius="29dp"/>
+            <corners android:radius="29dp" />
             <gradient
+                android:type="linear"
                 android:angle="90"
-                android:startColor="#38FFFFFF"
-                android:centerColor="#08FFFFFF"
-                android:endColor="#00FFFFFF"/>
+                android:startColor="#55FFFFFF"
+                android:centerColor="#1EFFFFFF"
+                android:endColor="#00FFFFFF" />
         </shape>
     </item>
 
-    <!-- Ледь помітний холодний відблиск знизу -->
-    <item
-        android:left="2dp"
-        android:top="3dp"
-        android:right="2dp"
-        android:bottom="1dp">
+    <!-- Narrow bright specular highlight near the top edge -->
+    <item android:left="8dp" android:top="2dp" android:right="8dp" android:height="3dp">
         <shape android:shape="rectangle">
-            <corners android:radius="29dp"/>
+            <corners android:radius="2dp" />
+            <solid android:color="#A6FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- Soft diagonal light reflection, giving the surface a polished look -->
+    <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="28dp" />
             <gradient
+                android:type="linear"
+                android:angle="135"
+                android:startColor="#20FFFFFF"
+                android:centerColor="#00FFFFFF"
+                android:endColor="#0AFFFFFF" />
+        </shape>
+    </item>
+
+    <!-- Subtle dark lower edge adds depth without a frosted/matte fill -->
+    <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="29dp" />
+            <gradient
+                android:type="linear"
                 android:angle="270"
                 android:startColor="#00000000"
-                android:centerColor="#001B2938"
-                android:endColor="#183E5368"/>
+                android:centerColor="#03000000"
+                android:endColor="#1A10202B" />
         </shape>
     </item>
 
-    <!-- Тонкий внутрішній край -->
-    <item
-        android:left="1dp"
-        android:top="1dp"
-        android:right="1dp"
-        android:bottom="1dp">
+    <!-- Fine polished inner rim -->
+    <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
         <shape android:shape="rectangle">
-            <corners android:radius="29dp"/>
-            <stroke
-                android:width="1dp"
-                android:color="#16FFFFFF"/>
+            <corners android:radius="27dp" />
+            <stroke android:width="0.7dp" android:color="#36FFFFFF" />
         </shape>
     </item>
-
 </layer-list>

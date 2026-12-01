@@ -349,9 +349,9 @@ class WidgetWeatherWorker(
                     updateWidgetFromWorker(
                         id,
                         description,
-                        "$temp°C",
+                        "$temp°",
                         icon,
-                        "Макс. $high°C  ·  Мін. $low°C",
+                        "Макс. $high°  ·  Мін. $low°",
                         savedLocation.city
                     )
                 }

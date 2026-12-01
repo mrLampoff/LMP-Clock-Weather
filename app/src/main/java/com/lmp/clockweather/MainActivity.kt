@@ -1583,7 +1583,20 @@ fun SettingsScreen(
             )
             .padding(24.dp)
     ) {
-        TextButton(onClick = onBack) { Text("← Назад", color = cream) }
+        TextButton(
+            onClick = onBack,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("←", color = cream, fontSize = 27.sp, lineHeight = 30.sp)
+                Spacer(Modifier.width(10.dp))
+                Text("Назад", color = cream, fontSize = 18.sp)
+            }
+        }
         Spacer(Modifier.height(24.dp))
         Text("Налаштування", color = cream, fontSize = 30.sp, fontWeight = FontWeight.Light)
         Spacer(Modifier.height(30.dp))
@@ -1600,7 +1613,7 @@ fun SettingsScreen(
             Text("Мої міста")
         }
         Spacer(Modifier.height(20.dp))
-        Text("Версія 1.15", color = mutedWhite)
+        Text("Версія 1.16", color = mutedWhite)
         Text("Погодні дані надає Open-Meteo", color = mutedWhite, fontSize = 12.sp)
     }
 }
