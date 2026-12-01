@@ -160,6 +160,9 @@ class WeatherLocationService : Service() {
                 } catch (_: Exception) {
                     null
                 }
+            }.filter { location ->
+                val age = System.currentTimeMillis() - location.time
+                age in 0..(6 * 60 * 60 * 1000L)
             }.maxByOrNull { it.time }
 
             if (location != null) {

@@ -183,12 +183,10 @@ class WeatherWidgetProvider : AppWidgetProvider() {
                 R.layout.weather_widget
             )
 
-            LocationStore.get(context)?.let { saved ->
-                views.setTextViewText(
-                    R.id.widget_city,
-                    saved.city
-                )
-            }
+            views.setTextViewText(
+                R.id.widget_city,
+                LocationStore.get(context)?.city ?: "Місцезнаходження недоступне"
+            )
 
             views.setTextViewText(
                 R.id.widget_weather,

@@ -236,7 +236,7 @@ fun LmpWeatherApp() {
     }
 
     var locationName by remember {
-        mutableStateOf("Київ")
+        mutableStateOf("Моє місцезнаходження")
     }
 
     // A saved city is only a temporary view. Automatic location remains the source
@@ -249,9 +249,9 @@ fun LmpWeatherApp() {
 
     // Ignore stale responses when the user changes city or refreshes quickly.
     fun load(
-        lat: Double = 50.4501,
-        lon: Double = 30.5234,
-        city: String = "Київ"
+        lat: Double,
+        lon: Double,
+        city: String
     ) {
         val requestId = latestLoadRequest + 1L
         latestLoadRequest = requestId
@@ -280,6 +280,12 @@ fun LmpWeatherApp() {
                 }
             }
         }
+    }
+
+    fun showLocationUnavailable() {
+        loading = false
+        error = "Не вдалося визначити місцезнаходження. Увімкни геолокацію та натисни оновити."
+        locationName = "Місцезнаходження недоступне"
     }
 
     // Запуск фонового сервісу та завантаження погоди
@@ -329,7 +335,12 @@ fun LmpWeatherApp() {
                     )
                 }
             } else {
-                load()
+                val saved = LocationStore.get(context)
+                if (saved != null) {
+                    load(saved.latitude, saved.longitude, saved.city)
+                } else {
+                    showLocationUnavailable()
+                }
             }
         }
     }
@@ -343,7 +354,7 @@ fun LmpWeatherApp() {
                 if (saved != null) {
                     load(saved.latitude, saved.longitude, saved.city)
                 } else {
-                    startServiceAndLoad()
+                    showLocationUnavailable()
                 }
             } else {
                 scope.launch {
@@ -376,7 +387,7 @@ fun LmpWeatherApp() {
             if (backgroundGranted) {
                 startServiceAndLoad()
             } else {
-                load()
+                showLocationUnavailable()
             }
         }
 
@@ -388,7 +399,7 @@ fun LmpWeatherApp() {
             if (granted) {
                 startServiceAndLoad()
             } else {
-                load()
+                showLocationUnavailable()
             }
         }
 
@@ -433,7 +444,7 @@ fun LmpWeatherApp() {
                 }
 
             } else {
-                load()
+                showLocationUnavailable()
             }
         }
 
@@ -1616,7 +1627,7 @@ fun SettingsScreen(
             Text("Мої міста")
         }
         Spacer(Modifier.height(20.dp))
-        Text("Версія 1.13", color = mutedWhite)
+        Text("Версія 1.14", color = mutedWhite)
         Text("Погодні дані надає Open-Meteo", color = mutedWhite, fontSize = 12.sp)
     }
 }
@@ -1624,12 +1635,18 @@ fun SettingsScreen(
 private fun getLastKnownLocation(context: Context): Location? {
     if (context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
         context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) return null
-    return try {
-        val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        val gps = manager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
-        val network = manager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
-        listOfNotNull(gps, network).maxByOrNull { it.time }
-    } catch (_: Exception) { null }
+
+    val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+    val now = System.currentTimeMillis()
+    return manager.getProviders(true).mapNotNull { provider ->
+        try {
+            manager.getLastKnownLocation(provider)?.takeIf {
+                now - it.time in 0..(6 * 60 * 60 * 1000L)
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }.maxByOrNull { it.time }
 }
 
 private fun getFreshLocation(
@@ -1954,7 +1971,7 @@ private fun fetchAirQuality(lat: Double, lon: Double): AirQuality? {
     }
 }
 
-private fun formatTemp(celsius: Int, useCelsius: Boolean): Int = if (useCelsius) celsius else (celsius * 9.0 / 5.0 + 32).toInt()
+private fun formatTemp(celsius: Int, useCelsius: Boolean): Int = TemperatureUnits.format(celsius, useCelsius)
 
 private fun weatherIconRes(code: Int): Int = when (code) {
     0 -> R.drawable.weather_sunny

@@ -36,3 +36,14 @@
 - Changing the temperature preference immediately queues a widget refresh and asks the running weather service to rebuild its notification.
 - Corrected the Android manifest label XML escaping in the source file and changed CI to validate the manifest rather than patching it during builds.
 - Version bumped to 1.14 (versionCode 3).
+
+
+## Додаткові перевірки аудиту 1.14
+
+- Прибрано автоматичну підстановку координат Києва, якщо Android не повернув актуальне місцезнаходження.
+- Якщо геолокація недоступна, застосунок показує зрозуміле повідомлення замість погоди для стороннього міста.
+- Збережені координати використовуються лише протягом 6 годин; старі координати не підміняють поточне місце.
+- Останні координати від системних провайдерів також відсіюються за віком, а провайдери перевіряються незалежно.
+- Головний екран використовує спільний конвертер температури `TemperatureUnits`, як віджет і сповіщення.
+- Плейсхолдер віджета більше не містить назву «Десна»; за відсутності актуальної локації показується відповідний статус.
+- CI збирає гілки `main` та `audit-1.14`.
