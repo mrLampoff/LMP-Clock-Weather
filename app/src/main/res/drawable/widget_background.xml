@@ -1,65 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Almost invisible glass body: the wallpaper remains the main visual. -->
+    <!-- Neutral transparent crystal body. No wallpaper-specific or sun-colored lighting. -->
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="30dp" />
-            <solid android:color="#08FFFFFF" />
-            <stroke android:width="0.6dp" android:color="#55FFFFFF" />
+            <solid android:color="#0EFFFFFF" />
+            <stroke android:width="0.55dp" android:color="#42FFFFFF" />
         </shape>
     </item>
 
-    <!-- Hairline specular glint exactly on the top edge; fades toward both ends. -->
-    <item android:gravity="top" android:height="1dp" android:left="12dp" android:right="12dp">
+    <!-- Subtle neutral gloss descending from the top edge only. -->
+    <item android:gravity="top" android:height="22dp" android:left="2dp" android:right="2dp">
+        <shape android:shape="rectangle">
+            <corners android:topLeftRadius="29dp" android:topRightRadius="29dp" />
+            <gradient android:type="linear" android:angle="90"
+                android:startColor="#28FFFFFF"
+                android:centerColor="#0DFFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- A narrow, neutral silver-white reflection along the upper rim. -->
+    <item android:gravity="top|center_horizontal" android:width="220dp" android:height="1.2dp" android:top="0dp">
         <shape android:shape="rectangle">
             <gradient android:type="linear" android:angle="0"
                 android:startColor="#00FFFFFF"
                 android:centerColor="#BFFFFFFF"
                 android:endColor="#00FFFFFF" />
-        </shape>
-    </item>
-
-    <!-- A restrained warm reflection along a short part of the lower edge. -->
-    <item android:gravity="bottom|center_horizontal" android:width="76dp" android:height="1dp">
-        <shape android:shape="rectangle">
-            <gradient android:type="linear" android:angle="0"
-                android:startColor="#00FFD98A"
-                android:centerColor="#99FFD98A"
-                android:endColor="#00FFD98A" />
-        </shape>
-    </item>
-
-    <!-- Fine side glints, no broad inner border. -->
-    <item android:gravity="left" android:width="1dp" android:top="14dp" android:bottom="14dp">
-        <shape android:shape="rectangle">
-            <gradient android:type="linear" android:angle="90"
-                android:startColor="#00FFFFFF"
-                android:centerColor="#72FFFFFF"
-                android:endColor="#00FFFFFF" />
-        </shape>
-    </item>
-    <item android:gravity="right" android:width="1dp" android:top="14dp" android:bottom="14dp">
-        <shape android:shape="rectangle">
-            <gradient android:type="linear" android:angle="90"
-                android:startColor="#00FFFFFF"
-                android:centerColor="#55FFFFFF"
-                android:endColor="#00FFFFFF" />
-        </shape>
-    </item>
-
-    <!-- Tiny localized corner catches create the polished-glass effect. -->
-    <item android:gravity="top|left" android:width="20dp" android:height="20dp">
-        <shape android:shape="oval">
-            <gradient android:type="radial" android:gradientRadius="10dp"
-                android:centerColor="#66FFFFFF"
-                android:endColor="#00FFFFFF" />
-        </shape>
-    </item>
-    <item android:gravity="bottom|right" android:width="18dp" android:height="18dp">
-        <shape android:shape="oval">
-            <gradient android:type="radial" android:gradientRadius="9dp"
-                android:centerColor="#55FFD98A"
-                android:endColor="#00FFD98A" />
         </shape>
     </item>
 </layer-list>
