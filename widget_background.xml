@@ -1,19 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <!-- Clear crystal body: no gray overlay and no wallpaper-dependent lighting. -->
+    <!-- Clear crystal body: only a very light neutral tint for text contrast. -->
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="30dp" />
             <solid android:color="#08FFFFFF" />
-            <stroke android:width="0.5dp" android:color="#35FFFFFF" />
+            <stroke android:width="0.55dp" android:color="#38FFFFFF" />
         </shape>
     </item>
 
     <!-- Very shallow neutral gloss, confined to the upper edge. -->
     <item
         android:gravity="top"
-        android:height="7dp"
+        android:height="6dp"
         android:left="2dp"
         android:right="2dp">
         <shape android:shape="rectangle">
@@ -23,26 +22,25 @@
             <gradient
                 android:type="linear"
                 android:angle="90"
-                android:startColor="#1AFFFFFF"
-                android:centerColor="#09FFFFFF"
+                android:startColor="#18FFFFFF"
+                android:centerColor="#08FFFFFF"
                 android:endColor="#00FFFFFF" />
         </shape>
     </item>
 
-    <!-- Thin silver-white specular line on the top rim only. -->
+    <!-- Fine neutral silver reflection directly on the top rim. -->
     <item
-        android:gravity="top"
-        android:height="1dp"
-        android:left="3dp"
-        android:right="3dp">
+        android:gravity="top|center_horizontal"
+        android:width="220dp"
+        android:height="0.8dp"
+        android:top="0dp">
         <shape android:shape="rectangle">
             <gradient
                 android:type="linear"
                 android:angle="0"
                 android:startColor="#00FFFFFF"
-                android:centerColor="#72FFFFFF"
+                android:centerColor="#70FFFFFF"
                 android:endColor="#00FFFFFF" />
         </shape>
     </item>
-
 </layer-list>
