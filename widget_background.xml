@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Clear crystal body: almost transparent, with a restrained edge definition. -->
+
+    <!-- Clear crystal body: no gray overlay and no wallpaper-dependent lighting. -->
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="30dp" />
-            <solid android:color="#0AFFFFFF" />
-            <stroke android:width="0.5dp" android:color="#42FFFFFF" />
+            <solid android:color="#08FFFFFF" />
+            <stroke android:width="0.5dp" android:color="#35FFFFFF" />
         </shape>
     </item>
 
-    <!-- Slightly richer neutral gloss, limited to the first 8dp at the top edge. -->
+    <!-- Very shallow neutral gloss, confined to the upper edge. -->
     <item
         android:gravity="top"
-        android:height="8dp"
+        android:height="7dp"
         android:left="2dp"
         android:right="2dp">
         <shape android:shape="rectangle">
@@ -22,13 +23,13 @@
             <gradient
                 android:type="linear"
                 android:angle="90"
-                android:startColor="#20FFFFFF"
-                android:centerColor="#0BFFFFFF"
+                android:startColor="#1AFFFFFF"
+                android:centerColor="#09FFFFFF"
                 android:endColor="#00FFFFFF" />
         </shape>
     </item>
 
-    <!-- Fine silver-white specular line directly on the top rim only. -->
+    <!-- Thin silver-white specular line on the top rim only. -->
     <item
         android:gravity="top"
         android:height="1dp"
@@ -39,8 +40,9 @@
                 android:type="linear"
                 android:angle="0"
                 android:startColor="#00FFFFFF"
-                android:centerColor="#88FFFFFF"
+                android:centerColor="#72FFFFFF"
                 android:endColor="#00FFFFFF" />
         </shape>
     </item>
+
 </layer-list>
