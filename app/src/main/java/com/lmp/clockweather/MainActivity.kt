@@ -26,6 +26,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.res.painterResource
@@ -652,15 +653,53 @@ fun MainWeatherScreen(
 ) {
     var clockNow by remember { mutableStateOf(Date()) }
     LaunchedEffect(Unit) { while (true) { clockNow = Date(); delay(1000) } }
-    val background = Brush.verticalGradient(
-        colors = listOf(
-            Color(0xFF063B4A),
-            Color(0xFF087F83),
-            Color(0xFF079B91)
-        )
-    )
+    val backgroundRes = remember(weather?.now?.code, weather?.solarUv?.sunrise, weather?.solarUv?.sunset, clockNow) {
+        weather?.let {
+            WeatherBackgroundResolver.resolve(
+                weatherCode = it.now.code,
+                sunrise = it.solarUv.sunrise,
+                sunset = it.solarUv.sunset,
+                now = clockNow
+            )
+        }
+    }
     var horizontalDrag by remember { mutableStateOf(0f) }
-    LazyColumn(
+    Box(Modifier.fillMaxSize()) {
+        if (backgroundRes != null) {
+            Crossfade(
+                targetState = backgroundRes,
+                animationSpec = tween(durationMillis = 1500),
+                label = "weather_background_crossfade",
+                modifier = Modifier.fillMaxSize()
+            ) { resource ->
+                Image(
+                    painter = painterResource(resource),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0.0f to Color.Black.copy(alpha = 0.34f),
+                            0.38f to Color.Black.copy(alpha = 0.22f),
+                            1.0f to Color.Black.copy(alpha = 0.30f)
+                        )
+                    )
+                )
+            )
+        } else {
+            Image(
+                painter = painterResource(R.drawable.mountain_ocean_background),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.24f)))
+        }
+        LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .pointerInput(locationName) {
@@ -679,11 +718,6 @@ fun MainWeatherScreen(
                     onDragCancel = { horizontalDrag = 0f }
                 )
             }
-            .background(background)
-            .paint(
-                painter = painterResource(R.drawable.mountain_ocean_background),
-                contentScale = ContentScale.Crop
-            )
             .navigationBarsPadding(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -864,6 +898,7 @@ fun MainWeatherScreen(
             Spacer(Modifier.height(18.dp))
             Text("Дані: Open-Meteo", color = Color.White.copy(alpha = .55f), fontSize = 11.sp)
             Text("LMP Clock & Weather", color = Color.White.copy(alpha = .55f), fontSize = 11.sp)
+        }
         }
     }
 }
