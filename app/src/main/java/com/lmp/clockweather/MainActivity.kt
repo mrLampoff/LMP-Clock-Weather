@@ -746,7 +746,7 @@ fun MainWeatherScreen(
                 IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, "Налаштування", tint = cream) }
             }
             Spacer(Modifier.height(6.dp))
-            Text(SimpleDateFormat("HH:mm", Locale("uk", "UA")).format(clockNow), color = cream, fontSize = 84.sp, fontWeight = FontWeight.Thin, letterSpacing = (-3.5).sp, textAlign = TextAlign.Center, lineHeight = 90.sp)
+            Text(SimpleDateFormat("HH:mm", Locale("uk", "UA")).format(clockNow), color = cream, fontSize = 76.sp, fontWeight = FontWeight.Thin, letterSpacing = (-3.0).sp, textAlign = TextAlign.Center, lineHeight = 82.sp)
             Text(SimpleDateFormat("EEEE, d MMMM", Locale("uk", "UA")).format(clockNow).replaceFirstChar { it.uppercase() }, color = mutedWhite, fontSize = 20.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
