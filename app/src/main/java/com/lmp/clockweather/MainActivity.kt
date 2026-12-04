@@ -50,7 +50,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
@@ -617,21 +616,22 @@ fun LmpWeatherApp() {
 
 private fun Modifier.oceanGlass(
     radius: androidx.compose.ui.unit.Dp = 26.dp,
-    fillAlpha: Float = 0.23f
+    fillAlpha: Float = 0.20f
 ): Modifier {
     val shape = RoundedCornerShape(radius)
+    val glassBrush = Brush.verticalGradient(
+        colorStops = arrayOf(
+            0.0f to Color(0xFFE9FFFC).copy(alpha = fillAlpha + 0.08f),
+            0.16f to Color(0xFFB9FFF6).copy(alpha = fillAlpha + 0.025f),
+            0.48f to Color(0xFF63D9D1).copy(alpha = fillAlpha * 0.52f),
+            1.0f to Color(0xFF073D52).copy(alpha = fillAlpha * 0.46f)
+        )
+    )
     return this
-        .shadow(elevation = 10.dp, shape = shape, clip = false)
         .clip(shape)
         .background(
-            Brush.verticalGradient(
-                colorStops = arrayOf(
-                    0.0f to Color(0xFFE9FFFC).copy(alpha = fillAlpha + 0.10f),
-                    0.16f to Color(0xFFB9FFF6).copy(alpha = fillAlpha + 0.035f),
-                    0.48f to Color(0xFF63D9D1).copy(alpha = fillAlpha * 0.58f),
-                    1.0f to Color(0xFF073D52).copy(alpha = fillAlpha * 0.52f)
-                )
-            )
+            brush = glassBrush,
+            shape = shape
         )
         .border(
             width = 1.25.dp,
