@@ -26,6 +26,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.res.painterResource
@@ -618,17 +619,19 @@ private fun Modifier.oceanGlass(
     fillAlpha: Float = 0.20f
 ): Modifier {
     val shape = RoundedCornerShape(radius)
+    val glassBrush = Brush.verticalGradient(
+        colorStops = arrayOf(
+            0.0f to Color(0xFFE9FFFC).copy(alpha = fillAlpha + 0.08f),
+            0.16f to Color(0xFFB9FFF6).copy(alpha = fillAlpha + 0.025f),
+            0.48f to Color(0xFF63D9D1).copy(alpha = fillAlpha * 0.52f),
+            1.0f to Color(0xFF073D52).copy(alpha = fillAlpha * 0.46f)
+        )
+    )
     return this
         .clip(shape)
         .background(
-            Brush.verticalGradient(
-                colorStops = arrayOf(
-                    0.0f to Color(0xFFE9FFFC).copy(alpha = fillAlpha + 0.10f),
-                    0.16f to Color(0xFFB9FFF6).copy(alpha = fillAlpha + 0.035f),
-                    0.48f to Color(0xFF63D9D1).copy(alpha = fillAlpha * 0.58f),
-                    1.0f to Color(0xFF073D52).copy(alpha = fillAlpha * 0.52f)
-                )
-            )
+            brush = glassBrush,
+            shape = shape
         )
         .border(
             width = 1.25.dp,
@@ -652,15 +655,53 @@ fun MainWeatherScreen(
 ) {
     var clockNow by remember { mutableStateOf(Date()) }
     LaunchedEffect(Unit) { while (true) { clockNow = Date(); delay(1000) } }
-    val background = Brush.verticalGradient(
-        colors = listOf(
-            Color(0xFF063B4A),
-            Color(0xFF087F83),
-            Color(0xFF079B91)
-        )
-    )
+    val backgroundRes = remember(weather?.now?.code, weather?.solarUv?.sunrise, weather?.solarUv?.sunset, clockNow) {
+        weather?.let {
+            WeatherBackgroundResolver.resolve(
+                weatherCode = it.now.code,
+                sunrise = it.solarUv.sunrise,
+                sunset = it.solarUv.sunset,
+                now = clockNow
+            )
+        }
+    }
     var horizontalDrag by remember { mutableStateOf(0f) }
-    LazyColumn(
+    Box(Modifier.fillMaxSize()) {
+        if (backgroundRes != null) {
+            Crossfade(
+                targetState = backgroundRes,
+                animationSpec = tween(durationMillis = 1500),
+                label = "weather_background_crossfade",
+                modifier = Modifier.fillMaxSize()
+            ) { resource ->
+                Image(
+                    painter = painterResource(resource),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0.0f to Color.Black.copy(alpha = 0.38f),
+                            0.38f to Color.Black.copy(alpha = 0.28f),
+                            1.0f to Color.Black.copy(alpha = 0.32f)
+                        )
+                    )
+                )
+            )
+        } else {
+            Image(
+                painter = painterResource(R.drawable.mountain_ocean_background),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.24f)))
+        }
+        LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .pointerInput(locationName) {
@@ -679,11 +720,6 @@ fun MainWeatherScreen(
                     onDragCancel = { horizontalDrag = 0f }
                 )
             }
-            .background(background)
-            .paint(
-                painter = painterResource(R.drawable.mountain_ocean_background),
-                contentScale = ContentScale.Crop
-            )
             .navigationBarsPadding(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -712,7 +748,7 @@ fun MainWeatherScreen(
                 IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, "Налаштування", tint = cream) }
             }
             Spacer(Modifier.height(6.dp))
-            Text(SimpleDateFormat("HH:mm", Locale("uk", "UA")).format(clockNow), color = cream, fontSize = 84.sp, fontWeight = FontWeight.Thin, letterSpacing = (-3.5).sp, textAlign = TextAlign.Center, lineHeight = 90.sp)
+            Text(SimpleDateFormat("HH:mm", Locale("uk", "UA")).format(clockNow), color = cream, fontSize = 76.sp, fontWeight = FontWeight.Thin, letterSpacing = (-3.0).sp, textAlign = TextAlign.Center, lineHeight = 82.sp)
             Text(SimpleDateFormat("EEEE, d MMMM", Locale("uk", "UA")).format(clockNow).replaceFirstChar { it.uppercase() }, color = mutedWhite, fontSize = 20.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
@@ -723,38 +759,44 @@ fun MainWeatherScreen(
             Spacer(Modifier.height(8.dp))
             Spacer(Modifier.height(16.dp))
             if (weather != null) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                    Box(
-                        modifier = Modifier
-                            .size(104.dp)
-                            .background(
-                                brush = Brush.radialGradient(
-                                    colors = listOf(
-                                        Color(0xFFBDFBF3).copy(alpha = 0.22f),
-                                        Color(0xFF79DCD7).copy(alpha = 0.10f),
-                                        Color.Transparent
-                                    )
+                Column(
+                    modifier = Modifier.fillMaxWidth().oceanGlass(30.dp, 0.25f).padding(horizontal = 18.dp, vertical = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                        Box(
+                            modifier = Modifier
+                                .size(104.dp)
+                                .background(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(
+                                            Color(0xFFBDFBF3).copy(alpha = 0.22f),
+                                            Color(0xFF79DCD7).copy(alpha = 0.10f),
+                                            Color.Transparent
+                                        )
+                                    ),
+                                    shape = CircleShape
                                 ),
-                                shape = CircleShape
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Image(
-                            painter = painterResource(weatherIconRes(weather.now.code)),
-                            contentDescription = weatherDescription(weather.now.code),
-                            modifier = Modifier.size(82.dp)
-                        )
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                painter = painterResource(weatherIconRes(weather.now.code)),
+                                contentDescription = weatherDescription(weather.now.code),
+                                modifier = Modifier.size(82.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(16.dp))
+                        Column {
+                            Text("${formatTemp(weather.now.temperature, useCelsius)}°", color = cream, fontSize = 76.sp, fontWeight = FontWeight.Thin, lineHeight = 80.sp)
+                            Text(weatherDescription(weather.now.code), color = mutedWhite, fontSize = 17.sp)
+                        }
                     }
-                    Spacer(Modifier.width(16.dp))
-                    Column {
-                        Text("${formatTemp(weather.now.temperature, useCelsius)}°", color = cream, fontSize = 76.sp, fontWeight = FontWeight.Thin, lineHeight = 80.sp)
-                        Text(weatherDescription(weather.now.code), color = mutedWhite, fontSize = 17.sp)
-                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text("Відчувається як ${formatTemp(weather.now.feelsLike, useCelsius)}°", color = mutedWhite, fontSize = 16.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Макс. ${formatTemp(weather.now.high, useCelsius)}°   ·   Мін. ${formatTemp(weather.now.low, useCelsius)}°", color = cream, fontSize = 18.sp)
                 }
-                Text("Відчувається як ${formatTemp(weather.now.feelsLike, useCelsius)}°", color = mutedWhite, fontSize = 16.sp)
-                Spacer(Modifier.height(10.dp))
-                Text("Макс. ${formatTemp(weather.now.high, useCelsius)}°   ·   Мін. ${formatTemp(weather.now.low, useCelsius)}°", color = cream, fontSize = 18.sp)
-                Spacer(Modifier.height(22.dp))
+                Spacer(Modifier.height(18.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     WeatherMetric("Вологість", "${weather.now.humidity}%", R.drawable.weather_humidity, Modifier.weight(1f))
                     WeatherMetric("Вітер", "${weather.now.wind} км/год", R.drawable.weather_wind, Modifier.weight(1f))
@@ -807,7 +849,7 @@ fun MainWeatherScreen(
                     items(weather.hours.size) { index ->
                         val hour = weather.hours[index]
                         Column(
-                            modifier = Modifier.width(76.dp).oceanGlass(18.dp, 0.12f).padding(vertical = 12.dp, horizontal = 8.dp),
+                            modifier = Modifier.width(76.dp).oceanGlass(18.dp, 0.14f).padding(vertical = 12.dp, horizontal = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(hour.time, color = mutedWhite, fontSize = 13.sp)
@@ -864,6 +906,7 @@ fun MainWeatherScreen(
             Spacer(Modifier.height(18.dp))
             Text("Дані: Open-Meteo", color = Color.White.copy(alpha = .55f), fontSize = 11.sp)
             Text("LMP Clock & Weather", color = Color.White.copy(alpha = .55f), fontSize = 11.sp)
+        }
         }
     }
 }
@@ -1112,7 +1155,7 @@ private fun Forecast48Row(hours: List<HourForecast>, useCelsius: Boolean) {
             Column(
                 modifier = Modifier
                     .width(76.dp)
-                    .oceanGlass(14.dp, 0.10f).padding(vertical = 10.dp, horizontal = 6.dp),
+                    .oceanGlass(14.dp, 0.12f).padding(vertical = 10.dp, horizontal = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(hour.time, color = mutedWhite, fontSize = 12.sp)
@@ -1396,7 +1439,7 @@ fun AtmosphereCard(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .oceanGlass(16.dp, 0.10f).padding(12.dp)
+                    .oceanGlass(16.dp, 0.12f).padding(12.dp)
             ) {
                 Text("ТОЧКА РОСИ", color = mutedWhite, fontSize = 10.sp, letterSpacing = 0.8.sp)
                 Spacer(Modifier.height(5.dp))
@@ -1406,7 +1449,7 @@ fun AtmosphereCard(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .oceanGlass(16.dp, 0.10f).padding(12.dp)
+                    .oceanGlass(16.dp, 0.12f).padding(12.dp)
             ) {
                 Text("ХМАРНІСТЬ", color = mutedWhite, fontSize = 10.sp, letterSpacing = 0.8.sp)
                 Spacer(Modifier.height(5.dp))
@@ -1498,7 +1541,7 @@ fun AirQualityCard(air: AirQuality, modifier: Modifier = Modifier) {
 fun WeatherMetric(title: String, value: String, iconRes: Int, modifier: Modifier = Modifier) {
     Column(
         modifier
-            .oceanGlass(24.dp, 0.20f)
+            .oceanGlass(24.dp, 0.23f)
             .heightIn(min = 124.dp)
             .padding(horizontal = 18.dp, vertical = 15.dp),
         verticalArrangement = Arrangement.Center
@@ -1522,7 +1565,7 @@ private fun PressureCard(pressureHpa: Double, modifier: Modifier = Modifier) {
     }
     Column(
         modifier = modifier
-            .oceanGlass(24.dp, 0.20f)
+            .oceanGlass(24.dp, 0.23f)
             .height(124.dp)
             .padding(horizontal = 16.dp, vertical = 13.dp),
         verticalArrangement = Arrangement.Center
@@ -1541,7 +1584,7 @@ private fun WindDirectionCard(direction: Int, modifier: Modifier = Modifier) {
     val compass = directions[((normalized + 22) / 45) % 8]
     Column(
         modifier = modifier
-            .oceanGlass(24.dp, 0.20f)
+            .oceanGlass(24.dp, 0.23f)
             .height(124.dp)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
