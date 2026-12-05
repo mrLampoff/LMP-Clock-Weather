@@ -41,7 +41,7 @@ class WeatherLocationService : Service() {
 
     companion object {
         const val ACTION_STOP = "com.lmp.clockweather.STOP_WEATHER_SERVICE"
-        private const val CHANNEL_ID = "lmp_weather_channel"
+        private const val CHANNEL_ID = "lmp_weather_channel_private"
         private const val NOTIFICATION_ID = 1001
         private const val UPDATE_INTERVAL = 30 * 60 * 1000L
     }
@@ -283,6 +283,7 @@ class WeatherLocationService : Service() {
             ).apply {
                 description = "Поточна температура та місцезнаходження"
                 setShowBadge(false)
+                lockscreenVisibility = Notification.VISIBILITY_SECRET
             }
 
             val manager =
@@ -391,7 +392,7 @@ class WeatherLocationService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_SERVICE)
-            .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setVisibility(Notification.VISIBILITY_SECRET)
             .setPublicVersion(publicVersion)
             .addAction(0, "Зупинити", stopPendingIntent)
             .build()
